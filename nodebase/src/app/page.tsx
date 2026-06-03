@@ -1,13 +1,19 @@
-import { Button } from "@/components/ui/button";
-import prisma from "@/lib/db";
+import {Client} from './client';
+import {getQueryClient, trpc} from '@/trpc/server';
+
+import {dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import {Suspense} from 'react';
 
 const Page = async () => {
-  const users = await prisma.user.findMany();
+  const queryClient = getQueryClient();
+  void queryClient.prefetchQuery(trpc.getUsers.queryOptions());
   return (
     <div>
-      <h1>Page nike</h1>
-      <Button>Click me</Button>
-      <pre>{JSON.stringify(users, null, 2)}</pre>   
+      <HydrationBoundary state={dehydrate(queryClient)}>
+      <Suspense fallback={<p>Loading...</p>}>
+      <Client />  
+      </Suspense>
+      </HydrationBoundary>
     </div>
   )
 }
